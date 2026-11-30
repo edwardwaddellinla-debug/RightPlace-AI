@@ -82,3 +82,83 @@ async function checkReadiness(){
 }
 checkReadiness();renderIdeas();renderIncidents();renderJobs();
 </script></body></html>
+<script>
+(() => {
+  const button = document.getElementById('mic');
+  const field = document.getElementById('question');
+  const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!button || !field) return;
+
+  let running = false;
+  let recognition = null;
+  let saved = '';
+  let timer;
+  let restart;
+
+  function stop(message) {
+    running = false;
+    clearTimeout(timer);
+    clearTimeout(restart);
+    if (recognition) {
+      try { recognition.stop(); } catch(e) {}
+    }
+    setVoiceStatus(message || 'Finished. Tap Get the answer.');
+  }
+
+  function listen() {
+    if (!running) return;
+    let latest = '';
+    const r = new Speech();
+    recognition = r;
+    r.lang = 'en-CA';
+    r.continuous = true;
+    r.interimResults = true;
+
+    r.onstart = () => {
+      if (running) setVoiceStatus('Listening... Tap again when finished.', true);
+    };
+
+    r.onresult = e => {
+      latest = Array.from(e.results)
+        .map(x => x[0].transcript)
+        .join(' ').trim();
+      field.value = [saved, latest].filter(Boolean).join(' ');
+    };
+
+    r.onerror = e => {
+      if (e.error !== 'no-speech' && running) {
+        stop('Microphone interrupted. Your words are kept.');
+      }
+    };
+
+    r.onend = () => {
+      saved = [saved, latest].filter(Boolean).join(' ');
+      field.value = saved;
+      recognition = null;
+      if (running) restart = setTimeout(listen, 350);
+    };
+
+    try { r.start(); }
+    catch(e) {
+      recognition = null;
+      stop('Tap to retry.');
+    }
+  }
+
+  button.onclick = () => {
+    if (running) {
+      stop();
+      return;
+    }
+    if (!Speech) {
+      setVoiceStatus('Please use Chrome.');
+      return;
+    }
+    if (recognition || answerInFlight || activeSpeech) return;
+    saved = field.value.trim();
+    running = true;
+    timer = setTimeout(() => stop(), 300000);
+    listen();
+  };
+})();
+</script>
