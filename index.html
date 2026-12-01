@@ -164,3 +164,29 @@ field.value = '';
 })();
 </script>
 
+<script>
+(() => {
+  const mic = document.getElementById('mic');
+  if (!mic) return;
+  const photo = document.createElement('input');
+  photo.type = 'file';
+  photo.accept = 'image/*';
+  photo.hidden = true;
+  const plus = document.createElement('button');
+  plus.type = 'button';
+  plus.textContent = '+';
+  plus.setAttribute('aria-label', 'Add picture');
+  plus.style.cssText = 'width:52px;height:52px;border-radius:50%;font-size:32px;background:#343f66';
+  const row = document.createElement('div');
+  row.style.cssText = 'display:flex;align-items:center;gap:18px';
+  mic.before(row);
+  row.append(mic, plus, photo);
+  plus.onclick = () => photo.click();
+  photo.onchange = () => {
+    if (photo.files.length) {
+      document.getElementById('voiceStatus').textContent =
+        'Picture selected: ' + photo.files[0].name;
+    }
+  };
+})();
+</script>
