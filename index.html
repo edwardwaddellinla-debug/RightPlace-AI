@@ -155,14 +155,12 @@ checkReadiness();renderIdeas();renderIncidents();renderJobs();
       return;
     }
     if (recognition || answerInFlight || activeSpeech) return;
-    saved = field.value.trim();
+    saved ='';
+field.value = '';
     running = true;
     timer = setTimeout(() => stop(), 300000);
     listen();
   };
 })();
 </script>
-HTML
-Something went wrong.
-TypeError: Uncaught TypeError: Cannot set properties of null (setting 'onclick')
-HTML
+
